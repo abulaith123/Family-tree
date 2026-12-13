@@ -387,12 +387,15 @@ async function connect(){
  const [A,F,U]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js'),import(SDK+'firebase-auth.js')]);
  const app=A.initializeApp(FIREBASE_CONFIG);fsx=F;fsdb=F.getFirestore(app);
  const auth=U.getAuth(app);
- try{const cred=await U.signInAnonymously(auth);uid=cred.user.uid;
-  const u=await F.getDoc(F.doc(fsdb,'unlocked',uid));canWrite=u.exists()}catch{canWrite=false}
+ const signIn=async()=>{if(!uid){const cred=await U.signInAnonymously(auth);uid=cred.user.uid}return uid};
+ try{await signIn();const u=await F.getDoc(F.doc(fsdb,'unlocked',uid));canWrite=u.exists()}catch(e){canWrite=false;console.warn('auth',e?.code)}
  return{collection:name=>{const c=F.collection(fsdb,name);return{
   doc:id=>{const ref=id?F.doc(c,id):F.doc(c);return{id:ref.id,set:d=>F.setDoc(ref,d),update:d=>F.updateDoc(ref,d),delete:()=>F.deleteDoc(ref)}},
   onSnapshot:(cb,err)=>F.onSnapshot(c,cb,err)}},
-  uid,unlock:code=>F.setDoc(F.doc(fsdb,'unlocked',uid),{code})}}
+  uid,unlock:async code=>{
+  try{await signIn()}catch(e){const x=new Error('auth');x.code='auth:'+(e?.code||'failed');throw x}
+  const ref=F.doc(fsdb,'unlocked',uid);
+  try{await F.setDoc(ref,{code})}catch(e){if(e?.code==='permission-denied'&&(await F.getDoc(ref).catch(()=>null))?.exists())return;throw e}}}}
 async function start(){
  canWrite=false;
  try{db=await connect()}catch(e){note(e.message==='config'?'لم يتم ربط الموقع بقاعدة البيانات بعد.':'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.');loaded=true;render();return}
@@ -413,7 +416,7 @@ $('#codeForm').addEventListener('submit',async e=>{
  e.preventDefault();const v=$('#cCode').value.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\s]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[‐-―−]/g,'-').toLowerCase();if(!v)return;
  $('#cErr').textContent='جارٍ التحقق…';$('#cOk').disabled=true;
  try{await db.unlock(v);canWrite=true;$('#codeDlg').close();hint();render()}
- catch(err){$('#cErr').textContent=err?.code==='permission-denied'?'الرمز غير صحيح. تأكد منه وحاول مرة أخرى.':'تعذّر التحقق الآن. تحقّق من الإنترنت.'}
+ catch(err){const c=String(err?.code||err?.message||'');$('#cErr').textContent=c==='permission-denied'?'الرمز غير صحيح. تأكد منه وحاول مرة أخرى.':c.startsWith('auth:')?'تعذّر تسجيل الدخول التلقائي ('+c+'). أرسل هذه الرسالة لأيمن.':'تعذّر التحقق الآن ('+c+'). تحقّق من الإنترنت.'}
  $('#cOk').disabled=false});
 render();start();
 }
