@@ -1,15 +1,27 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function member() { return signedIn() && (admin() || exists(/databases/$(database)/documents/unlocked/$(request.auth.uid))); }
+    function own() { return resource.data.get('by', '') == request.auth.uid; }
+    function linksOnly() { return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['father', 'mother', 'parents', 'spouses']); }
+
     match /people/{id} {
       allow read: if true;
-      allow write: if request.auth != null
-        && exists(/databases/$(database)/documents/unlocked/$(request.auth.uid));
+      allow create: if member() && request.resource.data.by == request.auth.uid;
+      allow update: if member() && (admin()
+        || (own() && request.resource.data.get('by', '') == request.auth.uid)
+        || linksOnly());
+      allow delete: if member() && (admin() || own());
     }
     match /unlocked/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow create: if request.auth != null && request.auth.uid == uid
-        && request.resource.data.code == "اكتب_الرمز_هنا";
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.code == "FAMILY_CODE";
+    }
+    match /admins/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.code == "ADMIN_CODE";
     }
   }
 }

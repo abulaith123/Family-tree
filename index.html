@@ -167,7 +167,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const COLORS=['#1e6b4f','#7a4bb0','#b5562b','#2f6fa8','#a23b5c','#5b7a1e','#8a6a12'];
-let db=null,people={},canWrite=true,loaded=false,current=null,form=null,photoData='';
+let isAdmin=false,db=null,people={},canWrite=true,loaded=false,current=null,form=null,photoData='';
 
 const P=id=>people[id];
 const okImg=s=>typeof s==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
@@ -181,6 +181,7 @@ const parentsOf=id=>[...new Set([fatherOf(id),motherOf(id)].filter(Boolean))];
 const spousesOf=id=>{const s=new Set((P(id)?.spouses||[]).filter(x=>P(x)&&x!==id));for(const k in people)if(k!==id&&(people[k].spouses||[]).includes(id))s.add(k);return[...s]};
 const childrenOf=id=>Object.keys(people).filter(k=>parentsOf(k).includes(id));
 const byName=(a,b)=>fullName(P(a)).localeCompare(fullName(P(b)),'ar');
+const mine=p=>isAdmin||(p&&p.by&&p.by===uid);
 const deadLabel=p=>p.sex==='f'?'متوفاة':'متوفى';
 const aliveLabels=()=>{const f=$('#fSex').value==='f';$('#fAlive').options[0].text=f?'حية ترزق':'حي يرزق';$('#fAlive').options[1].text=f?'متوفاة':'متوفى';$('#fDiedBox').hidden=$('#fAlive').value!=='0'};
 const note=t=>{$('#note').textContent=t};
@@ -250,7 +251,7 @@ function openDetail(id){
  $('#detBody').innerHTML=`<div class="big">${avatar(id,p)}<div><h2>${esc(fullName(p))}</h2>${p.born?`<p class="facts">تاريخ الميلاد: ${esc(p.born)}</p>`:''}${p.place?`<p class="facts">مكان الميلاد: ${esc(p.place)}</p>`:''}${p.home?`<p class="facts">مكان الإقامة: ${esc(p.home)}</p>`:''}${p.job?`<p class="facts">المهنة: ${esc(p.job)}</p>`:''}<p class="facts">${p.dead?deadLabel(p)+(p.died?' '+esc(p.died):''):p.sex==='f'?'حية ترزق':'حي يرزق'}</p></div></div>
  ${chips('الأب',f?[f]:[])}${chips('الأم',m?[m]:[])}${chips(p.sex==='f'?'الزوج':'الزوجة',sps)}${chips('الأبناء والبنات',kids)}
  ${canWrite?`<div class="acts" style="justify-content:flex-start"><button data-a="child">إضافة ابن أو ابنة</button>${f?'':'<button data-a="father">إضافة الأب</button>'}${m?'':'<button data-a="mother">إضافة الأم</button>'}<button data-a="spouse">${p.sex==='f'?'إضافة الزوج':'إضافة زوجة'}</button></div>`:''}
- <div class="acts" id="detActs">${canWrite?'<button class="danger" data-a="del">حذف</button><button data-a="edit">تعديل</button>':''}<button data-a="close" class="primary">إغلاق</button></div>`;
+ ${canWrite&&!mine(p)?'<p class="facts" style="font-size:13px">أضاف هذا الشخص فرد آخر من العائلة، لذلك لا يمكنك تعديله أو حذفه. يمكنك إضافة أقاربه.</p>':''}<div class="acts" id="detActs">${canWrite&&mine(p)?'<button class="danger" data-a="del">حذف</button><button data-a="edit">تعديل</button>':''}<button data-a="close" class="primary">إغلاق</button></div>`;
  const dl=$('#det');if(!dl.open)dl.showModal()}
 
 $('#detBody').addEventListener('click',e=>{
@@ -306,7 +307,7 @@ $('#fCancel').addEventListener('click',()=>$('#frm').close());
 $('#fFather').addEventListener('change',e=>{const f=P(e.target.value);if(f?.family&&!$('#fFamily').value.trim())$('#fFamily').value=f.family});
 
 function fail(e){
- if(e?.code==='permission-denied'){canWrite=false;hint();render();return 'يلزم إدخال رمز العائلة قبل الإضافة أو التعديل.'}
+ if(e?.code==='permission-denied')return 'لا يمكنك تعديل هذا الشخص لأن فردًا آخر أضافه. إن كان هناك خطأ فتواصل مع أيمن.';
  return e?.code==='resource-exhausted'?'تم تجاوز الحد اليومي المجاني. حاول غدًا.':'لم يتم الحفظ. تحقّق من الاتصال وحاول مرة أخرى.'}
 
 $('#form').addEventListener('submit',async e=>{
@@ -319,7 +320,7 @@ $('#form').addEventListener('submit',async e=>{
  const father=valid($('#fFather').value),mother=valid($('#fMother').value);
  const old=o.edit?P(o.edit):{},oldSp=o.edit?spousesOf(o.edit)[0]||'':'',newSp=$('#fSp').value;
  let spouses=(old.spouses||[]).filter(s=>s!==oldSp&&P(s));if(newSp&&newSp!==id&&!spouses.includes(newSp))spouses.push(newSp);
- const data={first:first.slice(0,60),family:family.slice(0,60),name:(first+' '+family).slice(0,121),sex:$('#fSex').value==='f'?'f':'m',father,mother,parents:[father,mother].filter(Boolean),born:$('#fBorn').value.trim().slice(0,60),home:$('#fHome').value.trim().slice(0,120),job:$('#fJob').value.trim().slice(0,80),place:$('#fPlace').value.trim().slice(0,120),photo:okImg(photoData)?photoData:'',dead:$('#fAlive').value==='0',died:$('#fAlive').value==='0'?$('#fDied').value.trim().slice(0,60):'',spouses,at:old.at||Date.now()};
+ const data={by:o.edit?(old.by||''):uid,first:first.slice(0,60),family:family.slice(0,60),name:(first+' '+family).slice(0,121),sex:$('#fSex').value==='f'?'f':'m',father,mother,parents:[father,mother].filter(Boolean),born:$('#fBorn').value.trim().slice(0,60),home:$('#fHome').value.trim().slice(0,120),job:$('#fJob').value.trim().slice(0,80),place:$('#fPlace').value.trim().slice(0,120),photo:okImg(photoData)?photoData:'',dead:$('#fAlive').value==='0',died:$('#fAlive').value==='0'?$('#fDied').value.trim().slice(0,60):'',spouses,at:old.at||Date.now()};
  $('#fSave').disabled=true;$('#fErr').textContent='جارٍ الحفظ…';
  try{
   await ref.set(data);
@@ -387,15 +388,15 @@ async function connect(){
  const app=A.initializeApp(FIREBASE_CONFIG);fsx=F;fsdb=F.getFirestore(app);
  const auth=U.getAuth(app);
  try{const cred=await U.signInAnonymously(auth);uid=cred.user.uid;
-  const u=await F.getDoc(F.doc(fsdb,'unlocked',uid));canWrite=u.exists()}catch{canWrite=false}
+  const [u,a]=await Promise.all([F.getDoc(F.doc(fsdb,'unlocked',uid)),F.getDoc(F.doc(fsdb,'admins',uid))]);isAdmin=a.exists();canWrite=u.exists()||isAdmin}catch{canWrite=false}
  return{collection:name=>{const c=F.collection(fsdb,name);return{
   doc:id=>{const ref=id?F.doc(c,id):F.doc(c);return{id:ref.id,set:d=>F.setDoc(ref,d),update:d=>F.updateDoc(ref,d),delete:()=>F.deleteDoc(ref)}},
   onSnapshot:(cb,err)=>F.onSnapshot(c,cb,err)}},
-  unlock:code=>F.setDoc(F.doc(fsdb,'unlocked',uid),{code})}}
+  uid,unlock:code=>F.setDoc(F.doc(fsdb,'unlocked',uid),{code}),admin:code=>F.setDoc(F.doc(fsdb,'admins',uid),{code})}}
 async function start(){
  canWrite=false;
  try{db=await connect()}catch(e){note(e.message==='config'?'لم يتم ربط الموقع بقاعدة البيانات بعد.':'تعذّر الاتصال. تحقّق من الإنترنت وحاول مرة أخرى.');loaded=true;render();return}
- if(window.__testDb)canWrite=!!window.__testUnlocked;
+ if(window.__testDb){canWrite=!!window.__testUnlocked;uid=db.uid}
  const timer=setTimeout(()=>note(loaded?'قد تكون هذه نسخة قديمة إلى أن يعود الاتصال.':'لا يمكن الوصول إلى الشجرة الآن. ستظهر عند عودة الاتصال.'),10000);
  db.collection('people').onSnapshot(snap=>{
   const next={};snap.docs.forEach(d=>{const v=d.data();if(v&&(typeof v.name==='string'||typeof v.first==='string'))next[d.id]=v});
@@ -411,7 +412,7 @@ $('#cCancel').addEventListener('click',()=>$('#codeDlg').close());
 $('#codeForm').addEventListener('submit',async e=>{
  e.preventDefault();const v=$('#cCode').value.trim().toLowerCase();if(!v)return;
  $('#cErr').textContent='جارٍ التحقق…';$('#cOk').disabled=true;
- try{await db.unlock(v);canWrite=true;$('#codeDlg').close();hint();render()}
+ try{try{await db.unlock(v)}catch(e1){if(e1?.code!=='permission-denied')throw e1;await db.admin(v);isAdmin=true}canWrite=true;$('#codeDlg').close();hint();render()}
  catch(err){$('#cErr').textContent=err?.code==='permission-denied'?'الرمز غير صحيح. تأكد منه وحاول مرة أخرى.':'تعذّر التحقق الآن. تحقّق من الإنترنت.'}
  $('#cOk').disabled=false});
 render();start();
