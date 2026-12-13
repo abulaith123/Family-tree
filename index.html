@@ -127,7 +127,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font
 <dialog id="codeDlg"><form class="dlg f" id="codeForm" novalidate>
  <h2>رمز العائلة</h2>
  <p class="facts">للإضافة والتعديل أدخل الرمز الذي وصلك في مجموعة العائلة. يكفي إدخاله مرة واحدة على هذا الجهاز.</p>
- <label for="cCode">الرمز</label><input type="text" id="cCode" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+ <label for="cCode">الرمز</label><input type="text" id="cCode" dir="ltr" inputmode="latin" style="text-align:left" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
  <div class="err" id="cErr"></div>
  <div class="acts"><button type="button" id="cCancel">إلغاء</button><button class="primary" id="cOk">دخول</button></div>
 </form></dialog>
@@ -411,7 +411,7 @@ $('#adminBtn').addEventListener('click',()=>$('#unlockBtn').click());
 $('#unlockBtn').addEventListener('click',()=>{$('#cErr').textContent='';$('#cCode').value='';$('#codeDlg').showModal();$('#cCode').focus()});
 $('#cCancel').addEventListener('click',()=>$('#codeDlg').close());
 $('#codeForm').addEventListener('submit',async e=>{
- e.preventDefault();const v=$('#cCode').value.trim().toLowerCase();if(!v)return;
+ e.preventDefault();const v=$('#cCode').value.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\s]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[‐-―−]/g,'-').toLowerCase();if(!v)return;
  $('#cErr').textContent='جارٍ التحقق…';$('#cOk').disabled=true;
  try{try{await db.unlock(v)}catch(e1){if(e1?.code!=='permission-denied')throw e1;await db.admin(v);isAdmin=true}canWrite=true;$('#codeDlg').close();hint();render()}
  catch(err){$('#cErr').textContent=err?.code==='permission-denied'?'الرمز غير صحيح. تأكد منه وحاول مرة أخرى.':'تعذّر التحقق الآن. تحقّق من الإنترنت.'}
