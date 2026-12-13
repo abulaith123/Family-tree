@@ -122,7 +122,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font
  <div class="zoom"><button id="openAll">فتح كل الفروع</button><button id="closeAll">طي الفروع</button><button id="zOut" aria-label="تصغير">−</button><span id="zLvl">100%</span><button id="zIn" aria-label="تكبير">+</button><button id="zFit">عرض الشجرة كاملة</button></div>
 </div>
 <main class="view" id="view"><div class="stage" id="stage"><div class="tree" id="tree"></div></div></main>
-<footer>اضغط على أي اسم لعرض تفاصيله، وعلى الدائرة الصغيرة أسفل البطاقة لطي الفرع أو فتحه. كل من يفتح هذه الصفحة يرى جميع الأسماء والصور والتواريخ والأماكن. للأقارب الأحياء يمكنك ترك تاريخ الميلاد فارغًا أو كتابة السنة فقط.</footer>
+<footer>اضغط على أي اسم لعرض تفاصيله، وعلى الدائرة الصغيرة أسفل البطاقة لطي الفرع أو فتحه. كل من يفتح هذه الصفحة يرى جميع الأسماء والصور والتواريخ والأماكن. للأقارب الأحياء يمكنك ترك تاريخ الميلاد فارغًا أو كتابة السنة فقط. <button id="adminBtn" hidden style="min-height:36px;font-size:13px;margin-top:8px">دخول المشرف</button></footer>
 
 <dialog id="codeDlg"><form class="dlg f" id="codeForm" novalidate>
  <h2>رمز العائلة</h2>
@@ -210,7 +210,7 @@ function branch(id,d){
  return `<li data-b="${esc(id)}" class="${isClosed?'closed':''}"><div class="node">${order.map(x=>person(x)).join('')}${refs.map(x=>person(x,1)).join('')}${kids.length?`<button class="tg" aria-expanded="${!isClosed}" aria-label="${isClosed?'فتح الفرع':'طي الفرع'}">${isClosed?'<bdi dir="ltr">+'+count+'</bdi>':'−'}</button>`:''}</div>${kids.length?`<ul class="kids">${inner}</ul>`:''}</li>`}
 function render(){
  const ids=Object.keys(people),tree=$('#tree');
- $('#addBtn').hidden=!canWrite||!db||!ids.length;$('#unlockBtn').hidden=canWrite||!db;
+ $('#addBtn').hidden=!canWrite||!db||!ids.length;$('#unlockBtn').hidden=canWrite||!db;$('#adminBtn').hidden=!canWrite||isAdmin;
  if(!ids.length){
   tree.innerHTML=loaded?`<div class="empty"><svg viewBox="0 0 120 100" aria-hidden="true"><path d="M60 98V50M60 62 36 40M60 56 84 34" stroke="#0f4c5c" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="34" r="22" fill="#2b6c7c"/><circle cx="32" cy="38" r="16" fill="#3f8796"/><circle cx="88" cy="32" r="16" fill="#3f8796"/><circle cx="60" cy="14" r="8" fill="#d9b25f"/></svg><h2>ابدأ بالجد</h2><p>${canWrite?'أضف الجد أولًا، ثم اضغط على بطاقته لإضافة زوجته وأبنائه وبناته، وهكذا جيلًا بعد جيل.':'لم تتم إضافة أحد بعد. اضغط «إدخال رمز العائلة» في الأعلى لتبدأ.'}</p>${canWrite&&db?'<button class="primary" id="emptyAdd">إضافة الجد</button>':''}</div>`:'';
   $('#emptyAdd')?.addEventListener('click',()=>openForm({root:1}));
@@ -407,6 +407,7 @@ async function start(){
  },()=>{clearTimeout(timer);loaded=true;note('تعذّر تحميل الشجرة الآن. حاول مرة أخرى لاحقًا.');render()});
 }
 function hint(){note(canWrite?'اضغط على أي شخص لعرض تفاصيله أو إضافة أقاربه.':'يمكنك التصفح الآن. للإضافة والتعديل اضغط «إدخال رمز العائلة».')}
+$('#adminBtn').addEventListener('click',()=>$('#unlockBtn').click());
 $('#unlockBtn').addEventListener('click',()=>{$('#cErr').textContent='';$('#cCode').value='';$('#codeDlg').showModal();$('#cCode').focus()});
 $('#cCancel').addEventListener('click',()=>$('#codeDlg').close());
 $('#codeForm').addEventListener('submit',async e=>{
