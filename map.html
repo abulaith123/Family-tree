@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>خريطة العائلة | شجرة عائلة الحاج محمد يوسف الحاج عيسى</title>
+<meta name="description" content="خريطة تبيّن أين يقيم أفراد عائلة الحاج محمد يوسف الحاج عيسى حول العالم.">
+<meta property="og:title" content="خريطة العائلة حول العالم">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f8f6,#0f1416);--ink:light-dark(#152023,#e4ecee);--mute:light-dark(#5d6c70,#9aaeb3);--card:light-dark(#fff,#182227);--band:light-dark(#0f4c5c,#0b3440);--gold:#d9b25f;--edge:light-dark(#dfe5e3,#2a383d);--land:light-dark(#dfe7e4,#22323a);--sea:light-dark(#eef3f4,#121b1f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Cairo,Tahoma,sans-serif}
+header{background:var(--band);color:#fff;padding:20px}
+.top{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+h1{font:700 clamp(28px,5vw,44px)/1.3 Amiri,serif;margin:0}
+header p{margin:0;color:#bcd6dd;font-size:15px}
+a.back{color:#fff;border:1px solid #ffffff55;background:#ffffff1f;border-radius:999px;padding:10px 16px;text-decoration:none;font-weight:600;white-space:nowrap}
+main{max-width:1240px;margin:auto;padding:16px 20px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.big{font-size:15px;color:var(--mute)}.big b{font-size:28px;color:var(--ink);margin-inline-end:6px}
+label.tg{display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer;min-height:44px}
+label.tg input{width:20px;height:20px;accent-color:#0f4c5c}
+.mapbox{background:var(--sea);border:1px solid var(--edge);border-radius:16px;overflow:hidden;position:relative}
+svg{display:block;width:100%;height:auto}
+.land{fill:var(--land);stroke:var(--sea);stroke-width:.6}
+.land.has{fill:light-dark(#c9dbd8,#2d4650)}
+.dot{fill:var(--gold);fill-opacity:.85;stroke:#fff;stroke-width:2;cursor:pointer}
+.dot.sel{fill:#0f4c5c}
+.dot:focus-visible{outline:none;stroke:#0f4c5c;stroke-width:4}
+.num{fill:#22190a;font:700 13px Cairo,sans-serif;text-anchor:middle;pointer-events:none}
+.dot.sel+.num{fill:#fff}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px;pointer-events:none}#msg[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:20px}
+.card{background:var(--card);border:1px solid var(--edge);border-radius:16px;padding:16px 18px}
+h2{font-size:18px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.row button{all:unset;cursor:pointer}
+.track{height:12px;background:light-dark(#edf1f0,#1f2b30);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--gold);border-radius:6px}
+.row b{text-align:left;font-variant-numeric:tabular-nums}
+.who{display:flex;flex-wrap:wrap;gap:8px}
+.who span{background:light-dark(#edf3f4,#1f2c32);border-radius:999px;padding:4px 12px;font-size:14px}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div><h1>العائلة حول العالم</h1><p>أين يقيم أفراد عائلة الحاج محمد يوسف الحاج عيسى، حسب «مكان الإقامة» في الشجرة.</p></div>
+ <a class="back" href="./">العودة إلى الشجرة</a>
+</div></header>
+<main>
+ <div class="bar">
+  <div class="big" id="sum">جارٍ التحميل…</div>
+  <label class="tg"><input type="checkbox" id="alive" checked> الأحياء فقط</label>
+ </div>
+ <div class="mapbox"><svg id="map" viewBox="0 0 960 500" role="img" aria-label="خريطة العالم وعليها عدد أفراد العائلة في كل دولة"></svg><div id="msg">جارٍ تحميل الخريطة…</div></div>
+ <div class="grid">
+  <section class="card"><h2>حسب المنطقة</h2><div id="regions"></div></section>
+  <section class="card"><h2>حسب الدولة</h2><div id="countries"></div></section>
+  <section class="card"><h2 id="whoT">اضغط على دائرة أو دولة لعرض الأسماء</h2><div class="who" id="who"></div><p class="note" id="unk"></p></section>
+ </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const FIREBASE_CONFIG={apiKey:"AIzaSyCL6zUQ-opglvvscellEBAdXDsvFdq73OY",authDomain:"family-tree-fa012.firebaseapp.com",projectId:"family-tree-fa012",storageBucket:"family-tree-fa012.firebasestorage.app",messagingSenderId:"60742406528",appId:"1:60742406528:web:d233882b5c9d304e5a3165"};
+const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
+// country: [arabic name, region, lon, lat, iso numeric]
+const C={
+JO:['الأردن','me',36.2,31.2,'400'],PS:['فلسطين','me',35.2,31.9,'275'],SA:['السعودية','me',45,24,'682'],AE:['الإمارات','me',54.3,24,'784'],KW:['الكويت','me',47.6,29.3,'414'],QA:['قطر','me',51.2,25.3,'634'],BH:['البحرين','me',50.5,26,'048'],OM:['سلطنة عُمان','me',57,21,'512'],EG:['مصر','af',30.8,26.8,'818'],LB:['لبنان','me',35.9,33.9,'422'],SY:['سوريا','me',38.5,35,'760'],IQ:['العراق','me',44,33,'368'],YE:['اليمن','me',47.5,15.5,'887'],TR:['تركيا','eu',35,39,'792'],
+US:['الولايات المتحدة','na',-98,39,'840'],CA:['كندا','na',-100,56,'124'],MX:['المكسيك','na',-102,23,'484'],BR:['البرازيل','sa',-52,-10,'076'],CL:['تشيلي','sa',-71,-33,'152'],AR:['الأرجنتين','sa',-64,-34,'032'],
+GB:['بريطانيا','eu',-2,53,'826'],DE:['ألمانيا','eu',10.4,51.2,'276'],FR:['فرنسا','eu',2.3,46.6,'250'],IT:['إيطاليا','eu',12.5,42.8,'380'],ES:['إسبانيا','eu',-3.7,40.3,'724'],NL:['هولندا','eu',5.3,52.1,'528'],BE:['بلجيكا','eu',4.5,50.6,'056'],SE:['السويد','eu',16,62,'752'],NO:['النرويج','eu',9,61,'578'],DK:['الدنمارك','eu',9.5,56,'208'],AT:['النمسا','eu',14.5,47.5,'040'],CH:['سويسرا','eu',8.2,46.8,'756'],GR:['اليونان','eu',22,39,'300'],RU:['روسيا','eu',60,57,'643'],UA:['أوكرانيا','eu',31,49,'804'],RO:['رومانيا','eu',25,46,'642'],IE:['إيرلندا','eu',-8,53.2,'372'],
+MA:['المغرب','af',-6.5,32,'504'],DZ:['الجزائر','af',2.6,28,'012'],TN:['تونس','af',9.5,34,'788'],LY:['ليبيا','af',17,27,'434'],SD:['السودان','af',30,15,'729'],ZA:['جنوب أفريقيا','af',24,-29,'710'],NG:['نيجيريا','af',8,9.5,'566'],KE:['كينيا','af',38,0.5,'404'],
+IN:['الهند','as',79,22,'356'],PK:['باكستان','as',70,30,'586'],CN:['الصين','as',104,35,'156'],JP:['اليابان','as',138,37,'392'],MY:['ماليزيا','as',102,4,'458'],ID:['إندونيسيا','as',117,-2,'360'],KR:['كوريا الجنوبية','as',128,36.5,'410'],SG:['سنغافورة','as',103.8,1.35,'702'],PH:['الفلبين','as',122,12,'608'],IR:['إيران','me',53,32,'364'],AF:['أفغانستان','as',66,34,'004'],
+AU:['أستراليا','oc',134,-25,'036'],NZ:['نيوزيلندا','oc',172,-41,'554']};
+const REG={me:'الشرق الأوسط',eu:'أوروبا',na:'أمريكا الشمالية',sa:'أمريكا الجنوبية',af:'أفريقيا',as:'آسيا',oc:'أستراليا والمحيط الهادئ'};
+const norm=s=>String(s||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();
+const ALIAS={JO:'الاردن،اردن،عمان،عمّان،اربد،الزرقاء،زرقاء،السلط،العقبه،الكرك،المفرق،جرش،مادبا،عجلون،الرمثا،jordan,amman,irbid,zarqa',PS:'فلسطين،الخليل،نابلس،القدس،رام الله،غزه،جنين،طولكرم،قلقيليه،بيت لحم،اريحا،يافا،حيفا،عكا،الناصره،palestine,hebron,jerusalem,ramallah,gaza,nablus',SA:'السعوديه،المملكه العربيه السعوديه،الرياض،جده،الدمام،الخبر،مكه،المدينه،الطائف،تبوك،saudi,riyadh,jeddah,dammam',AE:'الامارات،دبي،ابوظبي،ابو ظبي،الشارقه،العين،عجمان،uae,emirates,dubai,abu dhabi,sharjah',KW:'الكويت،kuwait',QA:'قطر،الدوحه،qatar,doha',BH:'البحرين،المنامه,bahrain',OM:'سلطنه عمان،مسقط،oman,muscat',EG:'مصر،القاهره،الاسكندريه،الجيزه،egypt,cairo',LB:'لبنان،بيروت،طرابلس لبنان،صيدا،lebanon,beirut',SY:'سوريا،سوريه،دمشق،حلب،حمص،syria,damascus,aleppo',IQ:'العراق،بغداد،البصره،الموصل،اربيل،iraq,baghdad',YE:'اليمن،صنعاء،عدن،yemen',TR:'تركيا،اسطنبول،انقره،ازمير،turkey,istanbul,ankara',
+US:'امريكا،أمريكا،الولايات المتحده،الولايات المتحده الامريكيه،نيويورك،شيكاغو،هيوستن،دالاس،تكساس،كاليفورنيا،لوس انجلوس،سان فرانسيسكو،فلوريدا،ميامي،اورلاندو،ميشيغان،ديترويت،ديربورن،نيوجيرسي،فرجينيا،واشنطن،بوسطن،اوهايو،الينوي،جورجيا،اتلانتا،كارولينا،اريزونا,usa,us,america,united states,new york,chicago,houston,texas,california,florida,michigan,new jersey,virginia',CA:'كندا،تورنتو،تورونتو،مونتريال،اوتاوا،فانكوفر،كالجاري،ادمونتون،ميسيساغا,canada,toronto,montreal,ottawa,vancouver,calgary',MX:'المكسيك,mexico',BR:'البرازيل,brazil',CL:'تشيلي،تشيلي,chile',AR:'الارجنتين,argentina',
+GB:'بريطانيا،المملكه المتحده،انجلترا،انكلترا،لندن،مانشستر،برمنغهام،اسكتلندا,uk,united kingdom,england,london,manchester,scotland',DE:'المانيا،برلين،ميونخ،هامبورغ،فرانكفورت،كولن,germany,berlin,munich,hamburg,frankfurt',FR:'فرنسا،باريس،ليون،مرسيليا,france,paris',IT:'ايطاليا،روما،ميلانو,italy,rome,milan',ES:'اسبانيا،مدريد،برشلونه,spain,madrid,barcelona',NL:'هولندا،امستردام,netherlands,holland,amsterdam',BE:'بلجيكا،بروكسل,belgium,brussels',SE:'السويد،ستوكهولم,sweden,stockholm',NO:'النرويج,norway',DK:'الدنمارك,denmark',AT:'النمسا،فيينا,austria,vienna',CH:'سويسرا،جنيف،زيورخ,switzerland',GR:'اليونان،اثينا,greece',RU:'روسيا،موسكو,russia,moscow',UA:'اوكرانيا،كييف,ukraine',RO:'رومانيا,romania',IE:'ايرلندا،دبلن,ireland,dublin',
+MA:'المغرب،الرباط،الدار البيضاء،مراكش,morocco',DZ:'الجزائر,algeria',TN:'تونس,tunisia',LY:'ليبيا،طرابلس ليبيا،بنغازي,libya',SD:'السودان،الخرطوم,sudan',ZA:'جنوب افريقيا,south africa',NG:'نيجيريا,nigeria',KE:'كينيا,kenya',
+IN:'الهند,india',PK:'باكستان,pakistan',CN:'الصين،شنغهاي،بكين,china',JP:'اليابان،طوكيو,japan,tokyo',MY:'ماليزيا،كوالالمبور,malaysia',ID:'اندونيسيا,indonesia',KR:'كوريا,korea',SG:'سنغافوره,singapore',PH:'الفلبين,philippines',IR:'ايران،طهران,iran',AF:'افغانستان,afghanistan',
+AU:'استراليا،سيدني،ملبورن،بيرث،بريزبن,australia,sydney,melbourne',NZ:'نيوزيلندا,new zealand'};
+const KEYS=[];for(const k in ALIAS)for(const a of ALIAS[k].split(/[،,]/))if(a.trim())KEYS.push([norm(a),k]);
+KEYS.sort((a,b)=>b[0].length-a[0].length);
+function country(home){
+ const h=' '+norm(home).replace(/[،,\-\/()]/g,' ')+' ';
+ for(const [k,c] of KEYS){if(/^[a-z ]+$/.test(k)?h.includes(' '+k+' '):h.includes(k))return c}
+ return null}
+let people={},world=null,sel=null;
+const proj=d3.geoNaturalEarth1().fitExtent([[6,6],[954,494]],{type:'Sphere'}),path=d3.geoPath(proj);
+function data(){
+ const alive=$('#alive').checked,by={},unk=[],none=[];
+ for(const id in people){const p=people[id];if(alive&&p.dead)continue;
+  const nm=[p.first,p.family].filter(Boolean).join(' ')||p.name||'؟';
+  if(!p.home){none.push(nm);continue}
+  const c=country(p.home);if(!c){unk.push(nm+' ('+p.home+')');continue}
+  (by[c]||(by[c]=[])).push(nm)}
+ return{by,unk,none}}
+function bars(rows,box,click){
+ const max=Math.max(1,...rows.map(r=>r[1]));
+ box.innerHTML=rows.length?rows.map(([k,n,l])=>`<div class="row"><button data-k="${esc(k)}">${esc(l)}</button><div class="track"><div class="fill" style="width:${n/max*100}%"></div></div><b>${n}</b></div>`).join(''):'<p class="note">لا توجد بيانات بعد.</p>';
+ box.onclick=e=>{const b=e.target.closest('[data-k]');if(b)click(b.dataset.k)}}
+function draw(){
+ const {by,unk,none}=data(),svg=d3.select('#map');
+ const total=Object.values(by).reduce((s,a)=>s+a.length,0),nC=Object.keys(by).length;
+ $('#sum').innerHTML=`<b>${total}</b>${$('#alive').checked?'من الأحياء':'فردًا'} في ${nC} ${nC===1?'دولة':nC===2?'دولتين':'دول'}`;
+ svg.selectAll('*').remove();
+ svg.append('path').attr('d',path({type:'Sphere'})).attr('fill','var(--sea)');
+ if(world){const has=new Set(Object.keys(by).map(c=>C[c][4]));
+  svg.append('g').selectAll('path').data(world).join('path').attr('class',d=>'land'+(has.has(String(d.id).padStart(3,'0'))?' has':'')).attr('d',path)}
+ const max=Math.max(1,...Object.values(by).map(a=>a.length));
+ const g=svg.append('g');
+ Object.entries(by).sort((a,b)=>b[1].length-a[1].length).forEach(([c,a])=>{
+  const [x,y]=proj([C[c][2],C[c][3]]),r=10+18*Math.sqrt(a.length/max);
+  g.append('circle').attr('class','dot'+(sel===c?' sel':'')).attr('cx',x).attr('cy',y).attr('r',r).attr('tabindex',0).attr('role','button').attr('aria-label',C[c][0]+': '+a.length)
+   .on('click',()=>pick(c)).on('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(c)}}).append('title').text(C[c][0]+': '+a.length);
+  g.append('text').attr('class','num').attr('x',x).attr('y',y+4.5).text(a.length)});
+ const reg={};for(const c in by)reg[C[c][1]]=(reg[C[c][1]]||0)+by[c].length;
+ bars(Object.entries(reg).sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k,n,REG[k]]),$('#regions'),k=>{sel=null;showList(REG[k],Object.keys(by).filter(c=>C[c][1]===k).flatMap(c=>by[c]))});
+ bars(Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([c,a])=>[c,a.length,C[c][0]]),$('#countries'),pick);
+ $('#unk').textContent=(none.length?`${none.length} لم يُذكر مكان إقامتهم في الشجرة. `:'')+(unk.length?`لم نتعرف على مكان: ${unk.join('، ')}.`:'');
+ if(sel&&by[sel])showList(C[sel][0],by[sel]);
+ $('#msg').hidden=!!world}
+function pick(c){sel=sel===c?null:c;draw();const {by}=data();if(sel&&by[sel])showList(C[sel][0],by[sel]);else{$('#whoT').textContent='اضغط على دائرة أو دولة لعرض الأسماء';$('#who').innerHTML=''}}
+function showList(t,names){$('#whoT').textContent=t+' ('+names.length+')';$('#who').innerHTML=names.sort((a,b)=>a.localeCompare(b,'ar')).map(n=>`<span>${esc(n)}</span>`).join('')}
+$('#alive').addEventListener('change',draw);
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(r=>r.json()).then(t=>{world=topojson.feature(t,t.objects.countries).features;draw()}).catch(()=>{$('#msg').textContent='تعذّر تحميل الخريطة، لكن الأرقام أدناه صحيحة.'});
+(async()=>{
+ try{
+  const [A,F]=await Promise.all([import(SDK+'firebase-app.js'),import(SDK+'firebase-firestore.js')]);
+  const db=F.getFirestore(A.initializeApp(FIREBASE_CONFIG));
+  F.onSnapshot(F.collection(db,'people'),s=>{const n={};s.docs.forEach(d=>{const v=d.data();if(v)n[d.id]=v});people=n;draw()},()=>{$('#sum').textContent='تعذّر تحميل البيانات الآن.'});
+ }catch{$('#sum').textContent='تعذّر الاتصال. تحقّق من الإنترنت.'}
+})();
+window.__setPeople=p=>{people=p;draw()};
+}
+</script>
+</body>
+</html>
