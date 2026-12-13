@@ -48,18 +48,21 @@ header input::placeholder{color:#bcd6dd}
 #zLvl{min-width:52px;text-align:center;font-size:14px;color:var(--mute)}
 .view{overflow:auto;padding:24px 16px;height:max(420px,calc(100vh - 230px));touch-action:pan-x pan-y}
 .stage{position:relative;margin:0 auto}
-.tree{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;padding:8px 8px 8px 24px}
-ul.root,ul.kids{list-style:none;margin:0;padding:0}
-.tree li{display:flex;align-items:center;position:relative;padding:7px 0}
-ul.kids{position:relative;padding-right:28px!important;margin-right:28px!important}
-ul.kids::before{content:"";position:absolute;right:-28px;top:50%;width:28px;border-top:2px solid var(--line)}
-ul.kids>li::before{content:"";position:absolute;right:-28px;top:50%;width:28px;border-top:2px solid var(--line)}
-ul.kids>li::after{content:"";position:absolute;right:-28px;top:0;bottom:0;border-right:2px solid var(--line)}
-ul.kids>li:first-child::after{top:50%}
-ul.kids>li:last-child::after{bottom:50%}
-ul.kids>li:only-child::after{display:none}
+.tree{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;padding:8px 8px 24px}
+ul.root,ul.kids{list-style:none;margin:0;padding:0;display:flex;justify-content:center;align-items:flex-start}
+.tree li{display:flex;flex-direction:column;align-items:center;position:relative;padding:28px 6px 0;flex:none}
+ul.root>li{padding-top:0}
+.tree ul{width:max-content}
+ul.kids{position:relative;padding-top:28px!important}
+ul.kids::before{content:"";position:absolute;top:0;left:50%;height:28px;border-left:2px solid var(--line)}
+ul.kids>li::before,ul.kids>li::after{content:"";position:absolute;top:0;width:50%;height:28px;border-top:2px solid var(--line)}
+ul.kids>li::before{right:50%}
+ul.kids>li::after{left:50%;border-left:2px solid var(--line)}
+ul.kids>li:first-child::after{border-top:0}
+ul.kids>li:last-child::before{border-top:0}
+ul.kids>li:only-child::before{display:none}
 li.closed>ul.kids{display:none}
-.node{position:relative;background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 2px 8px #0000000f;width:250px}
+.node{position:relative;background:var(--card);border:1px solid var(--edge);border-radius:16px;box-shadow:0 2px 8px #0000000f;width:220px}
 .p{display:flex;gap:10px;align-items:center;width:100%;min-height:0;padding:8px 12px;border:0;border-right:5px solid var(--blue);border-radius:0;background:none;text-align:start;font-weight:400;color:var(--ink)}
 .p.f{border-right-color:var(--pink)}
 .p:first-child{border-top-right-radius:15px}.p:last-of-type{border-bottom-right-radius:15px}
@@ -75,7 +78,7 @@ li.closed>ul.kids{display:none}
 .sub{color:var(--mute);font-size:12.5px;line-height:1.45;overflow-wrap:anywhere}
 .dead .nm::after{content:" رحمه الله";font-weight:400;font-size:12px;color:var(--mute)}
 .dead.f .nm::after{content:" رحمها الله"}
-.tg{position:absolute;left:-15px;top:50%;translate:0 -50%;min-height:30px;min-width:30px;padding:0 6px;border-radius:999px;background:var(--band);color:#fff;border:2px solid var(--card);font-size:13px;font-weight:600;z-index:2}
+.tg{position:absolute;left:50%;bottom:-15px;translate:-50% 0;min-height:30px;min-width:30px;padding:0 6px;border-radius:999px;background:var(--band);color:#fff;border:2px solid var(--card);font-size:13px;font-weight:600;z-index:2}
 .empty{max-width:520px;margin:40px auto;text-align:center}
 .empty h2{font:600 32px/1.2 Cairo,sans-serif;margin:0 0 10px}
 .empty svg{width:180px;height:auto;margin-bottom:12px}
@@ -106,7 +109,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font
 </head>
 <body>
 <header><div class="top">
- <div><h1>شجرة عائلة الحاج محمد يوسف الحاج عيسى</h1><p id="stats">كل زوجين في بطاقة واحدة، والأبناء يتفرعون إلى اليسار.</p></div>
+ <div><h1>شجرة عائلة الحاج محمد يوسف الحاج عيسى</h1><p id="stats">كل زوجين في بطاقة واحدة، والأبناء يتفرعون إلى الأسفل.</p></div>
  <div class="counts" id="counts" aria-live="polite"></div>
  <div class="tools">
   <button id="addBtn" class="primary" hidden>إضافة شخص</button><button id="unlockBtn" hidden>إدخال رمز العائلة</button>
@@ -118,7 +121,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 20px 30px;color:var(--mute);font
  <div class="zoom"><button id="openAll">فتح كل الفروع</button><button id="closeAll">طي الفروع</button><button id="zOut" aria-label="تصغير">−</button><span id="zLvl">100%</span><button id="zIn" aria-label="تكبير">+</button><button id="zFit">عرض الشجرة كاملة</button></div>
 </div>
 <main class="view" id="view"><div class="stage" id="stage"><div class="tree" id="tree"></div></div></main>
-<footer>اضغط على أي اسم لعرض تفاصيله، وعلى الدائرة الصغيرة بجانب البطاقة لطي الفرع أو فتحه. كل من يفتح هذه الصفحة يرى جميع الأسماء والصور والتواريخ والأماكن. للأقارب الأحياء يمكنك ترك تاريخ الميلاد فارغًا أو كتابة السنة فقط.</footer>
+<footer>اضغط على أي اسم لعرض تفاصيله، وعلى الدائرة الصغيرة أسفل البطاقة لطي الفرع أو فتحه. كل من يفتح هذه الصفحة يرى جميع الأسماء والصور والتواريخ والأماكن. للأقارب الأحياء يمكنك ترك تاريخ الميلاد فارغًا أو كتابة السنة فقط.</footer>
 
 <dialog id="codeDlg"><form class="dlg f" id="codeForm" novalidate>
  <h2>رمز العائلة</h2>
@@ -227,16 +230,16 @@ function setZoom(nz,cx,cy){
  const s1=$('#stage').getBoundingClientRect(),fx=(cx-s1.left)/z,fy=(cy-s1.top)/z;
  z=Math.min(2,Math.max(.2,nz));applyZoom();
  const s2=$('#stage').getBoundingClientRect();v.scrollLeft+=s2.left+fx*z-cx;v.scrollTop+=s2.top+fy*z-cy}
-function fit(){const v=$('#view'),tr=$('#tree');z=Math.min(1,Math.max(.2,Math.min((v.clientWidth-32)/tr.offsetWidth,(v.clientHeight-48)/tr.offsetHeight)));applyZoom();v.scrollTop=0;const st=$('#stage');v.scrollLeft+=st.getBoundingClientRect().left+st.offsetWidth/2-(v.getBoundingClientRect().left+v.clientWidth/2)}
+function fit(lo=.2){const v=$('#view'),tr=$('#tree');z=Math.min(1,Math.max(lo,Math.min((v.clientWidth-32)/tr.offsetWidth,(v.clientHeight-48)/tr.offsetHeight)));applyZoom();v.scrollTop=0;const st=$('#stage');v.scrollLeft+=st.getBoundingClientRect().left+st.offsetWidth/2-(v.getBoundingClientRect().left+v.clientWidth/2)}
 $('#zIn').addEventListener('click',()=>setZoom(z*1.25));
 $('#zOut').addEventListener('click',()=>setZoom(z/1.25));
-$('#zFit').addEventListener('click',fit);
+$('#zFit').addEventListener('click',()=>fit());
 $('#view').addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(z*Math.exp(-e.deltaY*.01),e.clientX,e.clientY)},{passive:false});
 let pinch=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
 $('#view').addEventListener('touchstart',e=>{if(e.touches.length===2)pinch={d:dist(e.touches),z}},{passive:true});
 $('#view').addEventListener('touchmove',e=>{if(!pinch||e.touches.length!==2)return;e.preventDefault();const t=e.touches;setZoom(pinch.z*dist(t)/pinch.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)},{passive:false});
 $('#view').addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null});
-const ro=new ResizeObserver(()=>{applyZoom();if(!fitted&&Object.keys(people).length){fitted=true;const v=$('#view');if($('#tree').offsetWidth>v.clientWidth-32)fit()}});ro.observe($('#tree'));
+const ro=new ResizeObserver(()=>{applyZoom();if(!fitted&&Object.keys(people).length){fitted=true;const v=$('#view');if($('#tree').offsetWidth>v.clientWidth-32)fit(.5)}});ro.observe($('#tree'));
 
 function chips(title,ids){return ids.length?`<div class="rel"><h3>${title}</h3><div class="chips">${ids.sort(byName).map(i=>`<button data-go="${esc(i)}">${esc(fullName(P(i)))}</button>`).join('')}</div></div>`:''}
 
