@@ -42,14 +42,14 @@ header input::placeholder{color:#bcd6dd}
 #results .ph{width:32px;height:32px;font-size:14px;margin:0}
 #results small{color:var(--mute);font-size:13px}
 #results li.none{padding:8px;color:var(--mute);font-size:14px}
-.zoom{display:flex;gap:6px;align-items:center}
+.zoom{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.zoom button{white-space:nowrap}
 .zoom button{min-width:44px;padding:0 12px;font-size:15px;line-height:1;border-radius:999px}#zIn,#zOut{font-size:20px}
 #zFit{font-size:15px}
 #zLvl{min-width:52px;text-align:center;font-size:14px;color:var(--mute)}
 .view{overflow:auto;padding:24px 16px;height:max(420px,calc(100vh - 230px));touch-action:pan-x pan-y}
 .stage{position:relative;margin:0 auto}
 .tree{position:absolute;left:0;top:0;transform-origin:0 0;width:max-content;padding:8px 8px 8px 24px}
-ul.top,ul.kids{list-style:none;margin:0;padding:0}
+ul.root,ul.kids{list-style:none;margin:0;padding:0}
 .tree li{display:flex;align-items:center;position:relative;padding:7px 0}
 ul.kids{position:relative;padding-right:28px!important;margin-right:28px!important}
 ul.kids::before{content:"";position:absolute;right:-28px;top:50%;width:28px;border-top:2px solid var(--line)}
@@ -215,7 +215,7 @@ function render(){
  const order=ids.slice().sort((a,b)=>born(P(a).born)-born(P(b).born)||(P(a).at||0)-(P(b).at||0));
  let html=order.filter(isRoot).map(id=>shown.has(id)?'':branch(id,1)).join('');
  for(const id of order)if(!shown.has(id))html+=branch(id,1);
- tree.innerHTML=`<ul class="top">${html}</ul>`;
+ tree.innerHTML=`<ul class="root">${html}</ul>`;
  counts(depth);
  if($('#find').value.trim())highlight();
  applyZoom()}
