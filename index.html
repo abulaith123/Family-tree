@@ -373,7 +373,7 @@ $('#find').addEventListener('keydown',e=>{if(e.key==='Enter'&&hits[0]){e.prevent
 $('#results').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)goTo(b.dataset.r)});
 document.addEventListener('click',e=>{if(!e.target.closest('.srch'))$('#results').hidden=true});
 
-const FIREBASE_CONFIG={apiKey:"PASTE_API_KEY",authDomain:"PASTE.firebaseapp.com",projectId:"PASTE_PROJECT_ID",storageBucket:"PASTE.appspot.com",messagingSenderId:"PASTE",appId:"PASTE"};
+const FIREBASE_CONFIG={apiKey:"AIzaSyCL6zUQ-opglvvscellEBAdXDsvFdq73OY",authDomain:"family-tree-fa012.firebaseapp.com",projectId:"family-tree-fa012",storageBucket:"family-tree-fa012.firebasestorage.app",messagingSenderId:"60742406528",appId:"1:60742406528:web:d233882b5c9d304e5a3165"};
 const SDK='https://www.gstatic.com/firebasejs/10.12.2/';
 let fsx=null,fsdb=null,uid=null;
 async function connect(){
